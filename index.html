@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Work Report Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #050505;
+      --card: #151515;
+      --soft: #222;
+      --gold: #d6ad60;
+      --gold2: #ffcf70;
+      --text: #fff;
+      --muted: #bdbdbd;
+      --danger: #ff6b6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #22190d 0%, #050505 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 50px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn .25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero, .card {
+      background: linear-gradient(145deg, #181818, #0d0d0d);
+      border: 1px solid rgba(214,173,96,.25);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    }
+
+    .hero { text-align: center; margin-top: 20px; }
+
+    .logo {
+      width: 170px;
+      max-width: 75%;
+      display: block;
+      margin: 0 auto 18px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      color: var(--gold2);
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #111;
+      background: linear-gradient(135deg, #ffe29a, var(--gold));
+      box-shadow: 0 10px 25px rgba(214,173,96,.22);
+      margin-top: 12px;
+    }
+
+    button.secondary {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: none;
+    }
+
+    button.danger {
+      background: rgba(255,107,107,.14);
+      color: #ffd6d6;
+      border: 1px solid rgba(255,107,107,.35);
+      box-shadow: none;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      color: var(--gold2);
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: #090909;
+      color: #fff;
+      padding: 15px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    #reportCard {
+      width: 720px;
+      max-width: 100%;
+      background: #080808;
+      color: #fff;
+      border: 2px solid #d6ad60;
+      border-radius: 0;
+      padding: 34px;
+      margin: 18px auto;
+      font-family: Arial, sans-serif;
+    }
+
+    .report-logo {
+      width: 180px;
+      display: block;
+      margin: 0 auto 20px;
+    }
+
+    .report-title {
+      text-align: center;
+      color: #ffcf70;
+      font-size: 28px;
+      margin: 0 0 18px;
+      letter-spacing: .5px;
+    }
+
+    .report-meta {
+      border-top: 1px solid rgba(214,173,96,.45);
+      border-bottom: 1px solid rgba(214,173,96,.45);
+      padding: 14px 0;
+      margin-bottom: 22px;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .report-meta strong { color: #ffcf70; }
+
+    .report-section-title {
+      color: #ffcf70;
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+
+    .report-list {
+      margin: 0;
+      padding-left: 22px;
+      line-height: 1.7;
+      font-size: 17px;
+    }
+
+    .report-footer {
+      margin-top: 28px;
+      color: #d8d8d8;
+      font-size: 15px;
+      line-height: 1.5;
+      border-top: 1px solid rgba(214,173,96,.3);
+      padding-top: 16px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .history-item {
+      background: #0d0d0d;
+      border: 1px solid rgba(214,173,96,.22);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .history-item h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .history-item p {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .history-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .history-actions button {
+      margin-top: 0;
+      padding: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="homeScreen" class="screen active">
+      <div class="hero">
+        <img class="logo" alt="Ti Amo Massage Logo" src="TiAmo Logo Final.png" />
+        <h1>Daily Work Report</h1>
+        <p>Create a professional daily report, download it as a PNG image, and save report history automatically.</p>
+        <button onclick="startReport()">Start Work Report</button>
+        <button class="secondary" onclick="showHistory()">View All Reports</button>
+      </div>
+    </section>
+
+    <section id="formScreen" class="screen">
+      <div class="card">
+        <h2>Completed Tasks</h2>
+        <p>Type your completed tasks for the day. You can write naturally — the report will clean the wording into simple professional bullet points.</p>
+
+        <label for="tasksInput">Tasks completed today</label>
+        <textarea id="tasksInput" placeholder="Example:
+Checked massage suites
+Updated housekeeping group
+Reported maintenance issues
+Assisted with client flow
+Checked stock and towels"></textarea>
+
+        <button onclick="generateReport()">Generate My Report</button>
+        <button class="secondary" onclick="goHome()">Back</button>
+        <p class="note">Your report history is saved on this device/browser only.</p>
+      </div>
+    </section>
+
+    <section id="reportScreen" class="screen">
+      <div id="reportCard">
+        <img class="report-logo" alt="Ti Amo Massage Logo" src="TiAmo Logo Final.png" />
+        <h1 class="report-title">Daily Work Report</h1>
+
+        <div class="report-meta">
+          <div><strong>Date:</strong> <span id="reportDate"></span></div>
+          <div><strong>Name:</strong> Kyle Adams</div>
+          <div><strong>Position:</strong> Operations Manager</div>
+        </div>
+
+        <h2 class="report-section-title">Completed Tasks</h2>
+        <ul id="reportTasks" class="report-list"></ul>
+
+        <div class="report-footer">
+          Report prepared for management review.<br />
+          Thank you.
+        </div>
+      </div>
+
+      <button onclick="downloadPNG()">Download Report as PNG</button>
+      <button class="secondary" onclick="showScreen('formScreen')">Edit Tasks</button>
+      <button class="secondary" onclick="goHome()">Home</button>
+    </section>
+
+    <section id="historyScreen" class="screen">
+      <div class="card">
+        <h2>Saved Report History</h2>
+        <p>All reports generated on this device will appear here.</p>
+        <div id="historyList" class="history-list"></div>
+        <button class="secondary" onclick="goHome()">Back to Home</button>
+        <button class="danger" onclick="clearHistory()">Clear All Report History</button>
+        <p class="note">History is stored on this phone/computer only. If the browser cache is cleared, reports may be removed.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentReport = null;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startReport() {
+      document.getElementById('tasksInput').value = localStorage.getItem('draft_daily_tasks') || '';
+      showScreen('formScreen');
+    }
+
+    function goHome() {
+      showScreen('homeScreen');
+    }
+
+    document.addEventListener('input', function(e) {
+      if (e.target && e.target.id === 'tasksInput') {
+        localStorage.setItem('draft_daily_tasks', e.target.value);
+      }
+    });
+
+    function getDateText() {
+      return new Date().toLocaleDateString('en-ZA', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+
+    function getTimeText() {
+      return new Date().toLocaleTimeString('en-ZA', {
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function cleanTaskText(task) {
+      let text = task.trim();
+      if (!text) return '';
+
+      text = text.replace(/^i\s+/i, '');
+      text = text.replace(/^we\s+/i, '');
+      text = text.replace(/\bi checked\b/gi, 'checked');
+      text = text.replace(/\bi did\b/gi, 'completed');
+      text = text.replace(/\bfixed\b/gi, 'attended to');
+      text = text.replace(/\btold\b/gi, 'informed');
+      text = text.replace(/\bwhatsapp(ed)?\b/gi, 'updated');
+      text = text.replace(/\bcleaned\b/gi, 'cleaned and checked');
+      text = text.replace(/\bstaff\b/gi, 'team members');
+
+      text = text.charAt(0).toUpperCase() + text.slice(1);
+
+      if (!text.match(/[.!?]$/)) text += '.';
+      return text;
+    }
+
+    function splitTasks(raw) {
+      return raw
+        .split(/\n|\r|•|- /)
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function getHistory() {
+      return JSON.parse(localStorage.getItem('daily_report_history') || '[]');
+    }
+
+    function saveHistory(report) {
+      const history = getHistory();
+      history.unshift(report);
+      localStorage.setItem('daily_report_history', JSON.stringify(history));
+    }
+
+    function generateReport() {
+      const rawTasks = document.getElementById('tasksInput').value;
+      const tasks = splitTasks(rawTasks).map(cleanTaskText).filter(Boolean);
+
+      if (!tasks.length) {
+        alert('Please enter at least one completed task.');
+        return;
+      }
+
+      currentReport = {
+        id: Date.now(),
+        date: getDateText(),
+        time: getTimeText(),
+        name: 'Kyle Adams',
+        position: 'Operations Manager',
+        tasks: tasks
+      };
+
+      saveHistory(currentReport);
+      localStorage.removeItem('draft_daily_tasks');
+      renderReport(currentReport);
+      showScreen('reportScreen');
+    }
+
+    function renderReport(report) {
+      document.getElementById('reportDate').textContent = report.date;
+      const list = document.getElementById('reportTasks');
+      list.innerHTML = '';
+
+      report.tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.textContent = task;
+        list.appendChild(li);
+      });
+    }
+
+    async function downloadPNG() {
+      const report = document.getElementById('reportCard');
+      const canvas = await html2canvas(report, {
+        backgroundColor: '#080808',
+        scale: 2,
+        useCORS: true
+      });
+
+      const link = document.createElement('a');
+      const today = new Date().toISOString().slice(0,10);
+      link.download = `Kyle-Adams-Daily-Work-Report-${today}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function showHistory() {
+      const history = getHistory();
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      if (!history.length) {
+        list.innerHTML = '<p>No saved reports yet.</p>';
+      } else {
+        history.forEach(report => {
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          item.innerHTML = `
+            <h3>${report.date}</h3>
+            <p>${report.tasks.length} task(s) saved • ${report.time || ''}</p>
+            <div class="history-actions">
+              <button onclick="openHistoryReport(${report.id})">Open</button>
+              <button class="danger" onclick="deleteHistoryReport(${report.id})">Delete</button>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      }
+
+      showScreen('historyScreen');
+    }
+
+    function openHistoryReport(id) {
+      const report = getHistory().find(item => item.id === id);
+      if (!report) return;
+      currentReport = report;
+      renderReport(report);
+      showScreen('reportScreen');
+    }
+
+    function deleteHistoryReport(id) {
+      const confirmed = confirm('Delete this saved report?');
+      if (!confirmed) return;
+      const history = getHistory().filter(item => item.id !== id);
+      localStorage.setItem('daily_report_history', JSON.stringify(history));
+      showHistory();
+    }
+
+    function clearHistory() {
+      const confirmed = confirm('Are you sure you want to delete all saved reports?');
+      if (!confirmed) return;
+      localStorage.removeItem('daily_report_history');
+      showHistory();
+    }
+  </script>
+</body>
+</html>
